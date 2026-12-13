@@ -20,6 +20,9 @@ jobs:
       - name: Show who triggered
         run: echo "Triggered by ${{ github.actor}} on branch ${{ github.ref_name}}"
 
+      - name: Fail on purpose
+        run: ls /nahi-ahe
+
       - name: Show system info
         run: |
           uname -a
