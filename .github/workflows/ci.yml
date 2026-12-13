@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Say hello
+        run: echo "Hello from Github Actions"
+
+      - name: Show who triggered
+        run: echo "Triggered by ${{ github.actor}} on branch ${{ github.ref_name}}"
+
+      - name: Show system info
+        run: |
+          uname -a
+          whoami
+          pwd
+          ls -la
