@@ -8,24 +8,19 @@ on:
   workflow_dispatch:
 
 jobs:
-  hello:
+  test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Say hello
-        run: echo "Hello from Github Actions"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-      - name: Show who triggered
-        run: echo "Triggered by ${{ github.actor}} on branch ${{ github.ref_name}}"
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Fail on purpose
-        run: ls /nahi-ahe
-
-      - name: Show system info
-        run: |
-          uname -a
-          whoami
-          pwd
-          ls -la
+      - name: Run tests
+        run: npm test
