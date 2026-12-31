@@ -1,0 +1,21 @@
+name: CD Demo
+
+  on:
+     workflow_dispatch:
+
+  jobs:
+      deploy-staging:
+        runs-on: ubuntu-latest
+        envieonment: staging
+        steps:
+          - name: Deploy to staging
+            run: echo "Deploying to STAGING"
+
+      deploy-production:
+        needs: deploy-staging
+        runs-on: ubuntu-latest
+        environment: production
+        steps:
+          - name: Deploy to production
+            run: echo "Deploying to PRODUCTION"
+
