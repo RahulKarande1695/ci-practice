@@ -1,0 +1,49 @@
+name: CICD Demo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Create image tag
+        id: meta
+        run: |
+          echo "tag=ci-practice:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Show tag
+        run: echo "Built ${{ steps.meta.outputs.tag }}"
+
+  deploy-staging:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy to staging
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+          APP_URL: ${{ vars.APP_URL }}
+          DEMO_SECRET: ${{ secrets.DEMO_SECRET }}
+        run: |
+          echo "Deploying $IMAGE_TAG to STAGING"
+          echo "App URL: $APP_URL"
+          echo "Secret length: ${#DEMO_SECRET}"
+
+  deploy-production:
+    needs: [build, deploy-staging]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy to production
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+          APP_URL: ${{ vars.APP_URL }}
+          DEMO_SECRET: ${{ secrets.DEMO_SECRET }}
+        run: |
+          echo "Deploying $IMAGE_TAG to PRODUCTION"
+          echo "App URL: $APP_URL"
+          echo "Secret length: ${#DEMO_SECRET}"
